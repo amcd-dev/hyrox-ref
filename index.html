@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>HYROX Training Reference</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #181b22;
+    --surface-2: #20242e;
+    --line: #2a2f3a;
+    --text: #f2f4f8;
+    --muted: #97a0b0;
+    --accent: #ffd400;       /* HYROX yellow */
+    --run: #3aa6ff;          /* run accent */
+    --done: #28c76f;
+    --danger: #ff5260;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.35;
+    padding: max(env(safe-area-inset-top), 0px) 0 calc(env(safe-area-inset-bottom) + 24px);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* ---- Header ---- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: linear-gradient(var(--bg) 78%, rgba(15,17,21,0));
+    padding-top: 14px;
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+  h1 .x { color: var(--accent); }
+
+  .counter {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .counter b { color: var(--accent); }
+
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 6px;
+  }
+
+  .seg {
+    display: flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    flex: 1 1 auto;
+  }
+
+  .seg button {
+    flex: 1 1 0;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 9px 6px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #1a1a00;
+  }
+
+  .note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 2px 2px 10px;
+    min-height: 1.1em;
+  }
+  .note b { color: var(--run); }
+
+  /* ---- List ---- */
+  ul.list { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  li.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    min-height: 56px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s, opacity .12s, border-color .12s;
+  }
+  li.step:active { background: var(--surface-2); }
+  li.step.run { border-left-color: var(--run); }
+  li.step.station { border-left-color: var(--accent); }
+
+  li.step.done {
+    opacity: 0.5;
+    border-left-color: var(--done);
+  }
+  li.step.done .name { text-decoration: line-through; }
+
+  .idx {
+    flex: 0 0 auto;
+    width: 26px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .body { flex: 1 1 auto; min-width: 0; }
+
+  .name {
+    font-weight: 700;
+    font-size: 1.02rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--run);
+    background: rgba(58,166,255,0.13);
+  }
+  .detail {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 2px;
+  }
+  .detail .load { color: var(--text); font-weight: 600; }
+
+  .check {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: grid;
+    place-items: center;
+    transition: background .12s, border-color .12s;
+  }
+  li.step.done .check {
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .check svg { width: 16px; height: 16px; opacity: 0; transition: opacity .12s; }
+  li.step.done .check svg { opacity: 1; }
+
+  /* ---- Footer / reset ---- */
+  .reset {
+    width: 100%;
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--danger);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 14px;
+    min-height: 50px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .reset:active { background: var(--surface-2); }
+
+  .foot {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.72rem;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="titlebar">
+      <h1>HYRO<span class="x">X</span> Reference</h1>
+      <div class="counter" id="counter"><b>0</b> / 16</div>
+    </div>
+    <div class="toggles">
+      <div class="seg" id="levelSeg" role="group" aria-label="Level">
+        <button data-level="open">Open</button>
+        <button data-level="pro">Pro</button>
+        <button data-level="doubles">Doubles</button>
+      </div>
+      <div class="seg" id="genderSeg" role="group" aria-label="Gender">
+        <button data-gender="men">Men</button>
+        <button data-gender="women">Women</button>
+      </div>
+    </div>
+    <div class="note" id="note"></div>
+  </header>
+
+  <ul class="list" id="list"></ul>
+
+  <button class="reset" id="reset">Clear / Reset all</button>
+
+  <p class="foot">
+    8&nbsp;×&nbsp;1&nbsp;km runs + 8 stations · weights = total sled / per-hand load.<br>
+    Tap a row to mark it done. Progress is saved on this device.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "hyrox-ref-state";
+
+  // Weights for the 5 loaded stations, keyed by division.
+  // Pro Women == Open Men (official). Doubles maps to Open weights at runtime.
+  var WEIGHTS = {
+    "open:men":    { sledPush: "152 kg", sledPull: "103 kg", farmers: "2 × 24 kg", lunges: "20 kg", wallballs: "6 kg @ 3.0 m" },
+    "open:women":  { sledPush: "102 kg", sledPull: "78 kg",  farmers: "2 × 16 kg", lunges: "10 kg", wallballs: "4 kg @ 2.7 m" },
+    "pro:men":     { sledPush: "202 kg", sledPull: "153 kg", farmers: "2 × 32 kg", lunges: "30 kg", wallballs: "9 kg @ 3.0 m" },
+    "pro:women":   { sledPush: "152 kg", sledPull: "103 kg", farmers: "2 × 24 kg", lunges: "20 kg", wallballs: "6 kg @ 3.0 m" }
+  };
+
+  // Fixed race sequence. `load` keys into the WEIGHTS table for that division.
+  var STEPS = [
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "SkiErg",             base: "1000 m" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Sled Push",          base: "50 m (4 × 12.5 m)", load: "sledPush" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Sled Pull",          base: "50 m (4 × 12.5 m)", load: "sledPull" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Burpee Broad Jump",  base: "80 m" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Rowing",             base: "1000 m" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Farmers Carry",      base: "200 m", load: "farmers" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Sandbag Lunges",     base: "100 m", load: "lunges" },
+    { type: "run",     name: "Run",                base: "1 km" },
+    { type: "station", name: "Wall Balls",         base: "100 reps", load: "wallballs" }
+  ];
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#0f1115" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg>';
+
+  // ---- State ----
+  var state = loadState();
+
+  function defaultState() {
+    return { level: "open", gender: "men", done: new Array(STEPS.length).fill(false) };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var s = JSON.parse(raw);
+      var base = defaultState();
+      if (s.level === "open" || s.level === "pro" || s.level === "doubles") base.level = s.level;
+      if (s.gender === "men" || s.gender === "women") base.gender = s.gender;
+      if (Array.isArray(s.done)) {
+        for (var i = 0; i < base.done.length; i++) base.done[i] = !!s.done[i];
+      }
+      return base;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // Doubles uses Open weights for the selected gender.
+  function weightKey() {
+    var lvl = state.level === "doubles" ? "open" : state.level;
+    return lvl + ":" + state.gender;
+  }
+
+  // ---- Rendering ----
+  var listEl = document.getElementById("list");
+  var counterEl = document.getElementById("counter");
+  var noteEl = document.getElementById("note");
+
+  function detailFor(step) {
+    if (!step.load) return step.base;
+    var w = WEIGHTS[weightKey()][step.load];
+    return step.base + ' · <span class="load">' + w + '</span>';
+  }
+
+  function buildList() {
+    listEl.innerHTML = "";
+    STEPS.forEach(function (step, i) {
+      var li = document.createElement("li");
+      li.className = "step " + step.type + (state.done[i] ? " done" : "");
+      li.setAttribute("role", "button");
+      li.setAttribute("aria-pressed", state.done[i] ? "true" : "false");
+      li.dataset.i = i;
+
+      var tag = step.type === "run" ? '<span class="tag">RUN</span>' : "";
+      li.innerHTML =
+        '<div class="idx">' + (i + 1) + '</div>' +
+        '<div class="body">' +
+          '<div class="name">' + step.name + tag + '</div>' +
+          '<div class="detail">' + detailFor(step) + '</div>' +
+        '</div>' +
+        '<div class="check" aria-hidden="true">' + CHECK_SVG + '</div>';
+
+      li.addEventListener("click", function () { toggle(i); });
+      listEl.appendChild(li);
+    });
+  }
+
+  // Update only the detail text (used when division changes, no rebuild needed).
+  function refreshDetails() {
+    var rows = listEl.children;
+    STEPS.forEach(function (step, i) {
+      if (step.load) {
+        rows[i].querySelector(".detail").innerHTML = detailFor(step);
+      }
+    });
+  }
+
+  function refreshDone() {
+    var rows = listEl.children;
+    for (var i = 0; i < rows.length; i++) {
+      var d = state.done[i];
+      rows[i].classList.toggle("done", d);
+      rows[i].setAttribute("aria-pressed", d ? "true" : "false");
+    }
+    updateCounter();
+  }
+
+  function updateCounter() {
+    var n = state.done.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0);
+    counterEl.innerHTML = "<b>" + n + "</b> / " + STEPS.length;
+  }
+
+  function updateNote() {
+    noteEl.innerHTML = state.level === "doubles"
+      ? "Doubles — Open weights, <b>shared between 2 athletes</b>."
+      : "";
+  }
+
+  function syncSegments() {
+    document.querySelectorAll("#levelSeg button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.level === state.level ? "true" : "false");
+    });
+    document.querySelectorAll("#genderSeg button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.gender === state.gender ? "true" : "false");
+    });
+  }
+
+  // ---- Actions ----
+  function toggle(i) {
+    state.done[i] = !state.done[i];
+    saveState();
+    refreshDone();
+  }
+
+  function setLevel(level) {
+    if (state.level === level) return;
+    state.level = level;
+    saveState();
+    syncSegments();
+    updateNote();
+    refreshDetails();
+  }
+
+  function setGender(gender) {
+    if (state.gender === gender) return;
+    state.gender = gender;
+    saveState();
+    syncSegments();
+    refreshDetails();
+  }
+
+  document.getElementById("levelSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) setLevel(b.dataset.level);
+  });
+  document.getElementById("genderSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) setGender(b.dataset.gender);
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    var anyDone = state.done.some(Boolean);
+    if (anyDone && !confirm("Clear all completed stations?")) return;
+    state.done = new Array(STEPS.length).fill(false);
+    saveState();
+    refreshDone();
+  });
+
+  // ---- Init ----
+  buildList();
+  syncSegments();
+  updateNote();
+  updateCounter();
+})();
+</script>
+</body>
+</html>
